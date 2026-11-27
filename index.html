@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONSUMER//STAT — Comportamiento del Consumidor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+:root{--bg:#050707;--panel:#0b1010;--line:#263838;--green:#35ff78;--cyan:#00d9ff;--amber:#ffbf00;--orange:#ff8b22;--red:#ff475e;--muted:#8ca3a3}
+*{box-sizing:border-box}body{background:var(--bg);color:#d7e7e7;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.panel{background:linear-gradient(180deg,#0b1111,#070a0a);border:1px solid var(--line);box-shadow:inset 0 1px 0 #152424}
+.panel-title{color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #374545;padding-bottom:7px;margin-bottom:10px}
+.green{color:var(--green)}.cyan{color:var(--cyan)}.amber{color:var(--amber)}.orange{color:var(--orange)}.muted{color:var(--muted)}
+.tab-btn{border:1px solid #284343;color:#8eb1b1;padding:7px 10px;text-transform:uppercase;white-space:nowrap}
+.tab-btn.active{background:#16311f;color:var(--green);border-color:var(--green);box-shadow:0 0 9px #35ff781a}
+.nav-btn{width:100%;text-align:left;padding:10px 11px;border-left:2px solid transparent;color:#9bb0b0}
+.nav-btn:hover,.nav-btn.active{background:#111e1e;color:var(--green);border-left-color:var(--green)}
+input,select,textarea{background:#050a0a!important;color:#d9eeee!important;border:1px solid #315050!important;border-radius:2px;padding:8px!important;width:100%}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--green)}
+.btn{background:#12311e;color:var(--green);border:1px solid #2f9855;padding:8px 12px;font-weight:700}
+.btn:hover{background:#1b492c}.btn-secondary{border:1px solid #325252;color:#a9c5c5;padding:7px 10px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #273838;padding:6px 8px;text-align:left}th{background:#101b1b;color:var(--amber)}tbody tr:hover{background:#101919}
+.chartbox{height:260px;position:relative}.chartbox.tall{height:310px}
+.stat-value{font-size:clamp(19px,2.3vw,28px);color:var(--green);font-weight:700}
+.tag{border:1px solid #365050;padding:2px 6px;color:#9cc0c0}
+.view{display:none}.view.active{display:block}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#234242}
+</style>
+</head>
+<body>
+<div class="min-h-screen">
+<!-- ticker -->
+<div class="border-b border-cyan-800 bg-black px-3 py-2 flex gap-8 overflow-x-auto whitespace-nowrap text-[11px] uppercase">
+<span class="green">CONSUMO <b>▲ 102.45 +1.23%</b></span><span class="red-400 text-red-400">INFLACIÓN ▼ 3.12 -0.21%</span><span class="cyan">PIB ▲ 4.87 +0.32%</span><span class="amber">VENTAS ▲ 118.76 +2.14%</span><span class="ml-auto muted">ESTUDIO // 18–30 AÑOS // BOLIVIA</span>
+</div>
+<header class="border-b border-green-800 bg-black px-4 py-3 flex flex-col md:flex-row items-center gap-4">
+<div class="md:w-64"><div class="amber text-lg font-bold">ESTADÍSTICA DESCRIPTIVA</div><div class="muted">INVESTIGACIÓN DE CAMPO / TERMINAL</div></div>
+<div class="flex-1 text-center"><h1 class="text-2xl md:text-4xl font-bold green tracking-tight">COMPORTAMIENTO DEL CONSUMIDOR</h1><div class="amber">ANÁLISIS DE ENCUESTA A JÓVENES DE 18 A 30 AÑOS</div></div>
+<div class="text-right border-l border-green-800 pl-4"><div class="text-xl cyan font-bold">CONSUMER//STAT</div><div class="muted">DESCRIPTIVE ANALYTICS</div></div>
+</header>
+<div class="flex flex-col lg:flex-row gap-2 p-2">
+<aside class="panel lg:w-48 shrink-0 p-2 flex lg:flex-col gap-1 overflow-x-auto">
+<button class="nav-btn active" data-view="dashboard">▸ Dashboard</button>
+<button class="nav-btn" data-view="data">▸ Tablas y datos</button>
+<button class="nav-btn" data-view="charts">▸ Gráficos avanzados</button>
+<button class="nav-btn" data-view="stats">▸ Medidas estadísticas</button>
+<button class="nav-btn" data-view="survey">▸ Cuestionario</button>
+<button class="nav-btn" data-view="manage">▸ Gestión de datos</button>
+<button class="nav-btn" data-view="about">▸ Acerca del estudio</button>
+<div class="mt-auto pt-4 muted hidden lg:block">SYS: ONLINE<br>MODE: SYNTHETIC</div>
+</aside>
+<main class="flex-1 min-w-0">
+<!-- Dashboard view -->
+<section id="dashboard" class="view active space-y-2">
+<div class="grid grid-cols-2 xl:grid-cols-5 gap-2">
+<div class="panel p-3"><div class="muted uppercase">Total encuestados</div><div class="stat-value" id="kpiN">100</div><div class="muted">Mínimo requerido: 30</div></div>
+<div class="panel p-3"><div class="muted uppercase">Mujeres</div><div class="stat-value" id="kpiWomen">—</div><div class="muted" id="womenN">— registros</div></div>
+<div class="panel p-3"><div class="muted uppercase">Hombres</div><div class="stat-value cyan" id="kpiMen">—</div><div class="muted" id="menN">— registros</div></div>
+<div class="panel p-3"><div class="muted uppercase">Edad promedio</div><div class="stat-value" id="kpiAge">—</div><div class="muted">Rango: 18–30</div></div>
+<div class="panel p-3"><div class="muted uppercase">Gasto mensual promedio</div><div class="stat-value orange" id="kpiMonthly">—</div><div class="muted" id="monthlySd">Desv. estándar</div></div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-2">
+<div class="panel p-3 xl:col-span-3"><div class="panel-title">01 / Distribución de edad</div><div class="chartbox"><canvas id="ageChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-3"><div class="panel-title">02 / Frecuencia de compra</div><div class="chartbox"><canvas id="frequencyChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-3"><div class="panel-title">03 / Gasto por compra (Bs)</div><div class="chartbox"><canvas id="spendBoxChart"></canvas></div><div id="spendSummary" class="muted text-[10px] mt-1"></div></div>
+<div class="panel p-3 xl:col-span-3"><div class="panel-title">04 / Categorías principales</div><div class="chartbox"><canvas id="categoryChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-4"><div class="panel-title">05 / Gasto mensual — Histograma</div><div class="chartbox"><canvas id="histChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-4"><div class="panel-title">06 / Correlaciones de variables</div><div class="chartbox"><canvas id="scatterChart"></canvas></div><div id="correlationText" class="muted mt-1"></div></div>
+<div class="panel p-3 xl:col-span-4"><div class="panel-title">07 / Composición demográfica</div><div class="chartbox"><canvas id="genderChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-5"><div class="panel-title">08 / Compras mensuales — Distribución</div><div class="chartbox"><canvas id="monthlyPurchaseChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-4"><div class="panel-title">09 / Métodos de pago</div><div class="chartbox"><canvas id="paymentChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-3"><div class="panel-title">10 / Satisfacción</div><div class="chartbox"><canvas id="satisfactionChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-6"><div class="panel-title">11 / Gasto por categoría (promedio)</div><div class="chartbox"><canvas id="categorySpendChart"></canvas></div></div>
+<div class="panel p-3 xl:col-span-6"><div class="panel-title">12 / Distribución acumulada de gasto</div><div class="chartbox"><canvas id="ogiveChart"></canvas></div></div>
+</div>
+<div class="grid md:grid-cols-2 gap-2">
+<div class="panel p-3"><div class="panel-title">Hallazgos automáticos</div><ul id="findings" class="space-y-2 green list-disc pl-5"></ul></div>
+<div class="panel p-3"><div class="panel-title">Lectura / interpretación del corte</div><div id="insights" class="space-y-2"></div></div>
+</div>
+</section>
+<!-- Data -->
+<section id="data" class="view space-y-2">
+<div class="panel p-3"><div class="panel-title flex justify-between flex-wrap gap-2">TABLA DE FRECUENCIAS <span class="tag" id="dataCount">N=100</span></div>
+<div class="flex gap-2 flex-wrap mb-2"><select id="frequencyVariable" class="max-w-sm"></select><button class="btn-secondary" id="downloadFreq">Exportar frecuencia CSV</button></div><div id="frequencyTable" class="overflow-x-auto"></div>
+</div>
+<div class="panel p-3"><div class="panel-title">BASE DE DATOS — RESPUESTAS INDIVIDUALES</div><div class="flex flex-wrap gap-2 mb-2"><input id="dataSearch" class="max-w-sm" placeholder="Buscar en registros…"><button class="btn-secondary" id="exportCsv">Exportar base CSV</button><button class="btn-secondary" id="downloadJson">Descargar JSON</button></div><div class="overflow-x-auto max-h-[560px]" id="recordsTable"></div><div class="muted mt-2">La base se almacena localmente en este navegador (localStorage).</div></div>
+</section>
+<!-- Charts -->
+<section id="charts" class="view space-y-2">
+<div class="panel p-3"><div class="panel-title">CENTRO DE VISUALIZACIÓN — GRÁFICOS COMPLEMENTARIOS</div><div class="grid md:grid-cols-2 xl:grid-cols-3 gap-2">
+<div class="panel p-2"><div class="panel-title">13 / Polígono de frecuencias: edad</div><div class="chartbox"><canvas id="agePolygonChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">14 / Ojiva: edad acumulada</div><div class="chartbox"><canvas id="ageOgiveChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">15 / Preferencia por canal de compra</div><div class="chartbox"><canvas id="channelChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">16 / Factor decisivo de compra</div><div class="chartbox"><canvas id="factorChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">17 / Importancia de precio vs calidad</div><div class="chartbox"><canvas id="priceQualityChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">18 / Compras por internet</div><div class="chartbox"><canvas id="onlineChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">19 / Gasto mensual: caja y bigotes</div><div class="chartbox"><canvas id="boxMonthlyChart"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">20 / Satisfacción vs compras mensuales</div><div class="chartbox"><canvas id="satisfactionScatter"></canvas></div></div>
+<div class="panel p-2"><div class="panel-title">21 / Distribución de lugares de compra</div><div class="chartbox"><canvas id="locationChart"></canvas></div></div>
+</div></div>
+</section>
+<!-- Statistics -->
+<section id="stats" class="view space-y-2">
+<div class="panel p-3"><div class="panel-title">RESUMEN ESTADÍSTICO — VARIABLES CUANTITATIVAS</div><p class="muted mb-2">Fórmulas muestrales (n−1 para varianza/desviación estándar). Cuartiles mediante interpolación lineal (método inclusivo). Coeficientes de asimetría y exceso de curtosis.</p><div class="overflow-x-auto" id="statsTable"></div></div>
+<div class="panel p-3"><div class="panel-title">DISTRIBUCIÓN AGRUPADA — REGLA DE STURGES</div><div id="groupedTable" class="overflow-x-auto"></div><div class="muted mt-2" id="sturgesInfo"></div></div>
+<div class="grid md:grid-cols-2 gap-2"><div class="panel p-3"><div class="panel-title">Comparativa: dispersión relativa</div><div class="chartbox"><canvas id="cvChart"></canvas></div></div><div class="panel p-3"><div class="panel-title">Perfil de cuantiles — gasto mensual</div><div class="chartbox"><canvas id="quantileChart"></canvas></div></div></div>
+</section>
+<!-- Survey -->
+<section id="survey" class="view space-y-2">
+<div class="grid lg:grid-cols-5 gap-2">
+<div class="panel p-3 lg:col-span-2"><div class="panel-title">FORMULARIO DE ENCUESTA</div><p class="muted mb-3">Encuesta académica anónima. Sexo y edad son obligatorios. Público objetivo: jóvenes de 18 a 30 años.</p>
+<form id="surveyForm" class="space-y-3">
+<div><label class="block amber mb-1">01. Sexo <span class="text-red-400">*</span></label><select name="sexo" required><option value="">Seleccionar…</option><option>Mujer</option><option>Hombre</option><option>Prefiero no decirlo</option></select></div>
+<div><label class="block amber mb-1">02. Edad <span class="text-red-400">*</span></label><input name="edad" type="number" min="18" max="30" required placeholder="18 a 30"></div>
+<div><label class="block mb-1">03. Frecuencia de compra</label><select name="frecuencia"><option>Semanal</option><option>Quincenal</option><option>Mensual</option><option>Ocasional</option></select></div>
+<div><label class="block mb-1">04. Gasto promedio por compra (Bs)</label><input name="gastoCompra" type="number" min="0" step="0.01" value="100"></div>
+<div><label class="block mb-1">05. Categoría más comprada</label><select name="categoria"><option>Ropa</option><option>Tecnología</option><option>Alimentos</option><option>Entretenimiento</option><option>Otros</option></select></div>
+<div><label class="block mb-1">06. Lugar habitual de compra</label><select name="lugar"><option>Centro comercial/tienda</option><option>Mercado</option><option>Online</option><option>Supermercado</option><option>Otro</option></select></div>
+<div><label class="block mb-1">07. Método de pago preferido</label><select name="pago"><option>Efectivo</option><option>Tarjeta</option><option>QR/transferencia</option><option>Otro</option></select></div>
+<div><label class="block mb-1">08. Factor principal de compra</label><select name="factor"><option>Precio</option><option>Calidad</option><option>Marca</option><option>Promoción</option><option>Necesidad</option></select></div>
+<div><label class="block mb-1">09. Importancia del precio (1–5)</label><select name="precio"><option value="1">1 — Nada importante</option><option value="2">2 — Poco</option><option value="3" selected>3 — Moderado</option><option value="4">4 — Importante</option><option value="5">5 — Muy importante</option></select></div>
+<div><label class="block mb-1">10. Importancia de la calidad (1–5)</label><select name="calidad"><option value="1">1 — Nada importante</option><option value="2">2 — Poco</option><option value="3" selected>3 — Moderado</option><option value="4">4 — Importante</option><option value="5">5 — Muy importante</option></select></div>
+<div><label class="block mb-1">11. ¿Influyen las promociones?</label><select name="promocion"><option>Mucho</option><option>Algo</option><option>Poco</option><option>Nada</option></select></div>
+<div><label class="block mb-1">12. ¿Compra por internet?</label><select name="online"><option>Frecuentemente</option><option>A veces</option><option>Rara vez</option><option>Nunca</option></select></div>
+<div><label class="block mb-1">13. Satisfacción general (1–5)</label><select name="satisfaccion"><option value="1">1 — Muy insatisfecho</option><option value="2">2 — Insatisfecho</option><option value="3" selected>3 — Neutral</option><option value="4">4 — Satisfecho</option><option value="5">5 — Muy satisfecho</option></select></div>
+<div><label class="block mb-1">14. Compras mensuales (cantidad)</label><input name="comprasMes" type="number" min="0" step="1" value="4"></div>
+<div><label class="block mb-1">15. Gasto mensual aproximado (Bs)</label><input name="gastoMensual" type="number" min="0" step="0.01" value="500"></div>
+<button class="btn w-full" type="submit">＋ REGISTRAR ENCUESTA</button>
+<button class="btn-secondary w-full" type="reset">LIMPIAR FORMULARIO</button>
+</form>
+</div>
+<div class="panel p-3 lg:col-span-3"><div class="panel-title">CUESTIONARIO APLICADO / FICHA TÉCNICA</div><div class="overflow-x-auto"><table><thead><tr><th>#</th><th>Pregunta / variable</th><th>Tipo</th><th>Escala</th></tr></thead><tbody>
+<tr><td>01</td><td>Sexo (obligatoria)</td><td>Cualitativa</td><td>Nominal</td></tr><tr><td>02</td><td>Edad (obligatoria)</td><td>Cuantitativa continua*</td><td>Razón</td></tr><tr><td>03</td><td>Frecuencia de compra</td><td>Cualitativa ordinal</td><td>Ordinal</td></tr><tr><td>04</td><td>Gasto promedio por compra</td><td>Cuantitativa continua</td><td>Razón</td></tr><tr><td>05</td><td>Productos más comprados</td><td>Cualitativa</td><td>Nominal</td></tr><tr><td>06</td><td>Lugar habitual de compra</td><td>Cualitativa</td><td>Nominal</td></tr><tr><td>07</td><td>Método de pago</td><td>Cualitativa</td><td>Nominal</td></tr><tr><td>08</td><td>Factor principal de compra</td><td>Cualitativa</td><td>Nominal</td></tr><tr><td>09</td><td>Importancia del precio</td><td>Cualitativa ordinal</td><td>Ordinal (1–5)</td></tr><tr><td>10</td><td>Importancia de calidad</td><td>Cualitativa ordinal</td><td>Ordinal (1–5)</td></tr><tr><td>11</td><td>Influencia de promociones</td><td>Cualitativa ordinal</td><td>Ordinal</td></tr><tr><td>12</td><td>Compras por internet</td><td>Cualitativa ordinal</td><td>Ordinal</td></tr><tr><td>13</td><td>Satisfacción</td><td>Cualitativa ordinal</td><td>Ordinal (1–5)</td></tr><tr><td>14</td><td>Compras mensuales</td><td>Cuantitativa discreta</td><td>Razón</td></tr><tr><td>15</td><td>Gasto mensual</td><td>Cuantitativa continua</td><td>Razón (Bs)</td></tr></tbody></table></div><p class="muted mt-3">*La edad se registra en años cumplidos (discreta en el formulario). En análisis se trata como cuantitativa de razón.</p>
+<div class="panel mt-3 p-3"><div class="panel-title">Consentimiento / propósito</div><p>La encuesta se usa únicamente con fines académicos para describir hábitos, preferencias y gastos de compra de jóvenes entre 18 y 30 años. No se solicita nombre ni información identificable.</p></div>
+</div></div>
+</section>
+<!-- Management -->
+<section id="manage" class="view space-y-2">
+<div class="grid lg:grid-cols-2 gap-2">
+<div class="panel p-3"><div class="panel-title">REGISTRO MANUAL</div><p class="muted mb-2">Añade registros a la muestra. Los datos obligatorios son sexo y edad entre 18–30.</p><form id="quickForm" class="grid sm:grid-cols-2 gap-2"><div><label>Sexo*</label><select name="sexo" required><option value="">Seleccionar</option><option>Mujer</option><option>Hombre</option><option>Prefiero no decirlo</option></select></div><div><label>Edad*</label><input name="edad" type="number" min="18" max="30" required></div><div><label>Gasto mensual (Bs)</label><input name="gastoMensual" type="number" min="0" value="500"></div><div><label>Compras/mes</label><input name="comprasMes" type="number" min="0" value="4"></div><div><label>Gasto por compra (Bs)</label><input name="gastoCompra" type="number" min="0" value="100"></div><div><label>Categoría</label><select name="categoria"><option>Ropa</option><option>Tecnología</option><option>Alimentos</option><option>Entretenimiento</option><option>Otros</option></select></div><button class="btn sm:col-span-2">＋ AGREGAR REGISTRO</button></form></div>
+<div class="panel p-3"><div class="panel-title">IMPORTAR / EXPORTAR / CONTROL</div><div class="space-y-2"><p class="muted">CSV: exporta datos, edítalos en Excel y vuelve a importar. JSON conserva todos los campos.</p><input id="csvFile" type="file" accept=".csv,text/csv"><button class="btn w-full" id="importCsv">IMPORTAR CSV</button><button class="btn-secondary w-full" id="exportCsv2">EXPORTAR CSV (TODOS)</button><button class="btn-secondary w-full" id="exportJson2">EXPORTAR JSON</button><button class="btn-secondary w-full" id="resetSynthetic">↺ REINICIAR 100 DATOS SINTÉTICOS</button><button class="btn w-full border-red-700 text-red-400 bg-red-950" id="clearData">⚠ ELIMINAR TODOS LOS REGISTROS</button></div></div>
+</div>
+<div class="panel p-3"><div class="panel-title">ESTADO DE LA MUESTRA</div><div id="sampleState" class="green"></div><div class="muted mt-2">Recomendación para el trabajo: sustituir los datos sintéticos por 30 encuestas reales; no mezclar datos simulados con observaciones reales al reportar resultados. Una muestra de conveniencia debe describirse como limitación.</div></div>
+</section>
+<!-- About -->
+<section id="about" class="view space-y-2">
+<div class="panel p-4"><div class="panel-title">ACERCA DEL PROYECTO / FICHA METODOLÓGICA</div><h2 class="text-lg green mb-3">Comportamiento del consumidor joven (18–30 años)</h2>
+<p class="mb-3">Aplicación de estadística descriptiva a una investigación de campo para conocer frecuencia, preferencias, factores de decisión y gasto de compra entre jóvenes de 18 a 30 años.</p>
+<div class="grid md:grid-cols-2 gap-3"><div><h3 class="amber font-bold mb-1">Pregunta de investigación</h3><p>¿Cuáles son los hábitos, preferencias y patrones de gasto de los jóvenes de 18 a 30 años al realizar compras de bienes y servicios?</p></div><div><h3 class="amber font-bold mb-1">Objetivo general</h3><p>Describir el comportamiento de compra mediante variables categóricas y numéricas, tablas, gráficos y medidas estadísticas descriptivas.</p></div><div><h3 class="amber font-bold mb-1">Población</h3><p>Jóvenes de 18 a 30 años. Población finita/no definida en tamaño para este ejercicio; se requiere especificar marco de selección si se aplica en campo.</p></div><div><h3 class="amber font-bold mb-1">Muestra</h3><p>30 encuestas reales como tamaño previsto. Datos sintéticos (100 registros) son únicamente demostrativos del funcionamiento del dashboard.</p></div><div><h3 class="amber font-bold mb-1">Unidad estadística</h3><p>Una persona joven de 18 a 30 años participante de la encuesta.</p></div><div><h3 class="amber font-bold mb-1">Selección / limitaciones</h3><p>Si se recluta por accesibilidad, se trata de una muestra no probabilística por conveniencia. No generalizar automáticamente a todos los jóvenes del país.</p></div></div>
+<div class="mt-4 panel p-3"><div class="panel-title">Objetivos específicos</div><ul class="list-disc pl-5 space-y-1"><li>Identificar frecuencia y cantidad de compras.</li><li>Describir gastos por compra y gasto mensual.</li><li>Explorar preferencias de productos, canales y métodos de pago.</li><li>Resumir tendencia central, dispersión, posición y forma.</li><li>Elaborar conclusiones y recomendaciones basadas en los registros.</li></ul></div>
+<div class="mt-4 panel p-3"><div class="panel-title">Aviso sobre los datos</div><p class="orange">Las cifras que aparecen al abrir el sitio son sintéticas, generadas aleatoriamente para la demostración. No son resultados de encuestas reales. Al introducir datos de campo, exporta una copia y conserva la base original sin alteraciones; registra por separado cualquier depuración.</p></div>
+</div></section>
+<footer class="border-t border-green-800 mt-3 p-3 flex flex-wrap justify-between gap-2 muted"><span class="green">▶ CONSUMER//STAT | ANÁLISIS ESTADÍSTICO — ESTUDIO ACADÉMICO</span><span id="footerN">N=100</span><span>Tailwind CDN · Chart.js · localStorage</span></footer>
+</main></div></div>
+<script>
+const COLORS=['#35ff78','#00d9ff','#ffbf00','#ff8b22','#ff475e','#9b72ff','#ff65c7','#5eead4','#7dd3fc','#f59e0b'];
+const FIELDS=[
+['sexo','Sexo','categorical'],['edad','Edad','numeric'],['frecuencia','Frecuencia de compra','categorical'],['gastoCompra','Gasto promedio por compra (Bs)','numeric'],['categoria','Categoría más comprada','categorical'],['lugar','Lugar habitual de compra','categorical'],['pago','Método de pago','categorical'],['factor','Factor principal de compra','categorical'],['precio','Importancia del precio (1–5)','numeric'],['calidad','Importancia de calidad (1–5)','numeric'],['promocion','Influencia de promociones','categorical'],['online','Compra por internet','categorical'],['satisfaccion','Satisfacción (1–5)','numeric'],['comprasMes','Compras mensuales','numeric'],['gastoMensual','Gasto mensual (Bs)','numeric']];
+const categoricalFields=FIELDS.filter(x=>x[2]==='categorical');
+const opts={frecuencia:['Semanal','Quincenal','Mensual','Ocasional'],categoria:['Ropa','Tecnología','Alimentos','Entretenimiento','Otros'],lugar:['Centro comercial/tienda','Mercado','Online','Supermercado','Otro'],pago:['Efectivo','Tarjeta','QR/transferencia','Otro'],factor:['Precio','Calidad','Marca','Promoción','Necesidad'],promocion:['Mucho','Algo','Poco','Nada'],online:['Frecuentemente','A veces','Rara vez','Nunca']};
+const numericRange=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+const pick=a=>a[numericRange(0,a.length-1)];
+function synthRow(){let edad=numericRange(18,30),freq=pick(opts.frecuencia),fMap={Semanal:8,Quincenal:4,Mensual:2,Ocasional:1},comprasMes=Math.max(1,fMap[freq]+numericRange(-1,2)),gastoCompra=+(numericRange(30,350)+Math.random()*30).toFixed(2);return{sexo:Math.random()<.56?'Mujer':'Hombre',edad,frecuencia:freq,gastoCompra,categoria:pick(opts.categoria),lugar:pick(opts.lugar),pago:pick(opts.pago),factor:pick(opts.factor),precio:numericRange(2,5),calidad:numericRange(2,5),promocion:pick(opts.promocion),online:pick(opts.online),satisfaccion:numericRange(2,5),comprasMes,gastoMensual:+(gastoCompra*comprasMes*(.7+Math.random()*.8)).toFixed(2)}}
+function synthetic(){return Array.from({length:100},synthRow)}
+const STORAGE='consumerStatRecordsV1';let data;try{data=JSON.parse(localStorage.getItem(STORAGE))||synthetic()}catch(e){data=synthetic()}
+let charts={};
+const chartDefaults={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#a5c1c1',font:{family:'IBM Plex Mono',size:10},boxWidth:10}},tooltip:{backgroundColor:'#101818',titleColor:'#ffbf00',bodyColor:'#d8eeee',borderColor:'#355252',borderWidth:1}},scales:{x:{ticks:{color:'#9ab3b3',font:{family:'IBM Plex Mono',size:10}},grid:{color:'#182727'}},y:{ticks:{color:'#9ab3b3',font:{family:'IBM Plex Mono',size:10}},grid:{color:'#182727'}}}};
+function destroyCharts(){Object.values(charts).forEach(c=>c?.destroy());charts={}}
+function makeChart(id,type,dataObj,optsExtra={}){let el=document.getElementById(id);if(!el)return;charts[id]=new Chart(el,{type,data:dataObj,options:merge(chartDefaults,optsExtra)});}
+function merge(a,b){let o={...a};for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k]))o[k]=merge(a[k]||{},b[k]);else o[k]=b[k]}return o}
+function countBy(key){let m={};data.forEach(r=>m[r[key]]=(m[r[key]]||0)+1);return m}
+function mean(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:0}
+function sorted(key){return data.map(r=>Number(r[key])).filter(Number.isFinite).sort((a,b)=>a-b)}
+function quantile(a,p){if(!a.length)return 0;let pos=(a.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return a[lo]+(a[hi]-a[lo])*(pos-lo)}
+function mode(a){if(!a.length)return '—';let m={};a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1])[0][0]}
+function stats(a){if(!a.length)return{};let avg=mean(a),s=a.reduce((z,x)=>z+(x-avg)**2,0)/(a.length>1?a.length-1:1),sd=Math.sqrt(s),sortedA=[...a].sort((x,y)=>x-y),q1=quantile(sortedA,.25),q2=quantile(sortedA,.5),q3=quantile(sortedA,.75);return{n:a.length,mean:avg,median:q2,mode:mode(a),min:sortedA[0],max:sortedA.at(-1),range:sortedA.at(-1)-sortedA[0],mad:mean(a.map(x=>Math.abs(x-avg))),variance:s,sd,cv:avg?sd/avg*100:0,q1,q2,q3,d1:quantile(sortedA,.1),d5:quantile(sortedA,.5),d9:quantile(sortedA,.9),p25:q1,p50:q2,p75:q3,skew:a.length>2?a.reduce((z,x)=>z+((x-avg)/sd)**3,0)/a.length:0,kurt:a.length>3?a.reduce((z,x)=>z+((x-avg)/sd)**4,0)/a.length-3:0}}
+function correlation(x,y){let mx=mean(x),my=mean(y),num=0,dx=0,dy=0;for(let i=0;i<Math.min(x.length,y.length);i++){num+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2}return dx&&dy?num/Math.sqrt(dx*dy):0}
+function fmt(v,d=2){return Number(v||0).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function money(v){return 'Bs. '+fmt(v)}
+function percent(v){return fmt(v,1)+'%'}
+function groupByAge(){let bins={'18–20':0,'21–23':0,'24–26':0,'27–30':0};data.forEach(r=>{let age=+r.edad;if(age<=20)bins['18–20']++;else if(age<=23)bins['21–23']++;else if(age<=26)bins['24–26']++;else bins['27–30']++});return bins}
+function hist(vals,nbins=8){if(!vals.length)return{labels:[],freq:[]};let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi)return{labels:[lo],freq:[vals.length]};let width=(hi-lo)/nbins,counts=Array(nbins).fill(0);vals.forEach(v=>counts[Math.min(nbins-1,Math.floor((v-lo)/width))]++);return{labels:counts.map((_,i)=>`${Math.round(lo+i*width)}–${Math.round(lo+(i+1)*width)}`),freq:counts}}
+function groupTable(vals){if(!vals.length)return '';let s=stats(vals),n=vals.length,k=Math.max(1,Math.round(1+3.322*Math.log10(n))),range=s.range,w=range/k;if(!w)w=1;let classes=[];for(let i=0;i<k;i++){let a=s.min+i*w,b=i===k-1?s.max:s.min+(i+1)*w;let fi=vals.filter(v=>i===k-1?v>=a&&v<=b:v>=a&&v<b).length;classes.push({i,a,b,mark:(a+b)/2,fi})}let cum=0;return `<table><thead><tr><th>Clase</th><th>Li</th><th>Ls</th><th>Xi</th><th>fi</th><th>Fi</th><th>hi</th><th>Hi</th><th>%</th></tr></thead><tbody>${classes.map(c=>{cum+=c.fi;return `<tr><td>${c.i+1}</td><td>${fmt(c.a)}</td><td>${fmt(c.b)}</td><td>${fmt(c.mark)}</td><td>${c.fi}</td><td>${cum}</td><td>${fmt(c.fi/n,4)}</td><td>${fmt(cum/n,4)}</td><td>${fmt(c.fi/n*100,1)}</td>`}).join('')}<tr><th>Total</th><td colspan="3"></td><th>${n}</th><th>${n}</th><th>1.000</th><th>1.000</th><th>100</th></tr></tbody></table>`}
+function render(){localStorage.setItem(STORAGE,JSON.stringify(data));destroyCharts();let n=data.length,ages=sorted('edad'),sp=sorted('gastoCompra'),monthly=sorted('gastoMensual'),purchases=sorted('comprasMes'),sAge=stats(ages),sM=stats(monthly),women=data.filter(r=>r.sexo==='Mujer').length,men=data.filter(r=>r.sexo==='Hombre').length;
+document.getElementById('kpiN').textContent=n;document.getElementById('kpiWomen').textContent=percent(n?women/n*100:0);document.getElementById('womenN').textContent=`${women} registros`;document.getElementById('kpiMen').textContent=percent(n?men/n*100:0);document.getElementById('menN').textContent=`${men} registros`;document.getElementById('kpiAge').textContent=fmt(sAge.mean,1)+' años';document.getElementById('kpiMonthly').textContent=money(sM.mean);document.getElementById('monthlySd').textContent=`± ${money(sM.sd)} (s)`;document.getElementById('dataCount').textContent='N='+n;document.getElementById('footerN').textContent='N='+n;
+let ageBins=groupByAge();
+makeChart('ageChart','bar',{labels:Object.keys(ageBins),datasets:[{label:'Personas',data:Object.values(ageBins),backgroundColor:COLORS[0]}]},{plugins:{legend:{display:false}}});
+let freq=countBy('frecuencia');makeChart('frequencyChart','doughnut',{labels:Object.keys(freq),datasets:[{data:Object.values(freq),backgroundColor:COLORS,borderColor:'#070a0a'}]},{plugins:{legend:{position:'bottom'}}});
+makeChart('spendBoxChart','bar',{labels:['Min','Q1','Mediana','Q3','Max'],datasets:[{label:'Bs por compra',data:[stats(sp).min,stats(sp).q1,stats(sp).median,stats(sp).q3,stats(sp).max],backgroundColor:COLORS[3]}]},{plugins:{legend:{display:false}}});
+let cat=countBy('categoria');makeChart('categoryChart','bar',{labels:Object.keys(cat),datasets:[{data:Object.values(cat),backgroundColor:COLORS[1]}]},{indexAxis:'y',plugins:{legend:{display:false}}});
+let h=hist(monthly,8);makeChart('histChart','bar',{labels:h.labels,datasets:[{label:'Encuestados',data:h.freq,backgroundColor:COLORS[1]}]},{plugins:{legend:{display:false}}});
+let scatter=data.map(r=>({x:+r.edad,y:+r.gastoMensual}));makeChart('scatterChart','scatter',{datasets:[{label:'Edad / gasto mensual',data:scatter,backgroundColor:'#00d9ff'}]},{plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Edad',color:'#aab'},min:18,max:30},y:{title:{display:true,text:'Gasto Bs',color:'#aab'}}}});
+makeChart('genderChart','doughnut',{labels:['Mujer','Hombre','Prefiero no decirlo'],datasets:[{data:[women,men,n-women-men],backgroundColor:[COLORS[6],COLORS[1],COLORS[2]]}]},{plugins:{legend:{position:'bottom'}}});
+makeChart('monthlyPurchaseChart','bar',{labels:Object.keys(countBy('comprasMes')).sort((a,b)=>+a-+b),datasets:[{label:'Personas',data:Object.keys(countBy('comprasMes')).sort((a,b)=>+a-+b).map(k=>countBy('comprasMes')[k]),backgroundColor:COLORS[0]}]},{plugins:{legend:{display:false}}});
+let pay=countBy('pago');makeChart('paymentChart','polarArea',{labels:Object.keys(pay),datasets:[{data:Object.values(pay),backgroundColor:COLORS}]},{plugins:{legend:{position:'bottom'}}});
+let sat=countBy('satisfaccion');makeChart('satisfactionChart','bar',{labels:['1','2','3','4','5'],datasets:[{label:'Satisfacción',data:[1,2,3,4,5].map(x=>sat[x]||0),backgroundColor:COLORS[4]}]},{plugins:{legend:{display:false}}});
+let spendCats={};data.forEach(r=>{spendCats[r.categoria]??=[];spendCats[r.categoria].push(+r.gastoCompra)});makeChart('categorySpendChart','bar',{labels:Object.keys(spendCats),datasets:[{label:'Promedio Bs/compra',data:Object.values(spendCats).map(mean),backgroundColor:COLORS[2]}]},{plugins:{legend:{display:false}}});
+let monthlySorted=monthly;let cumulative=monthlySorted.map((v,i)=>({x:v,y:(i+1)/n*100}));makeChart('ogiveChart','line',{datasets:[{label:'% acumulado',data:cumulative,borderColor:COLORS[0],backgroundColor:COLORS[0],pointRadius:0}]},{plugins:{legend:{display:false}},scales:{x:{type:'linear',title:{display:true,text:'Gasto Bs'}},y:{min:0,max:100,title:{display:true,text:'% acumulado'}}}});
+let agesNumeric=ages;makeChart('agePolygonChart','line',{labels:[18,19,20,21,22,23,24,25,26,27,28,29,30],datasets:[{label:'Frecuencia',data:Array.from({length:13},(_,i)=>agesNumeric.filter(v=>v===i+18).length),borderColor:COLORS[0],backgroundColor:COLORS[0],tension:.1}]},{plugins:{legend:{display:false}}});
+let ageCum=[];let run=0;for(let age=18;age<=30;age++){run+=ages.filter(a=>a<=age).length;ageCum.push(run)}makeChart('ageOgiveChart','line',{labels:Array.from({length:13},(_,i)=>i+18),datasets:[{label:'Acumulada',data:ageCum,borderColor:COLORS[1],backgroundColor:COLORS[1],fill:false}]},{plugins:{legend:{display:false}}});
+let channel=countBy('lugar');makeChart('channelChart','pie',{labels:Object.keys(channel),datasets:[{data:Object.values(channel),backgroundColor:COLORS}]},{plugins:{legend:{position:'bottom'}}});
+let factors=countBy('factor');makeChart('factorChart','bar',{labels:Object.keys(factors),datasets:[{label:'Conteo',data:Object.values(factors),backgroundColor:COLORS[4]}]},{indexAxis:'y',plugins:{legend:{display:false}}});
+makeChart('priceQualityChart','bar',{labels:['Precio','Calidad'],datasets:[{label:'Promedio escala 1–5',data:[mean(data.map(r=>+r.precio)),mean(data.map(r=>+r.calidad))],backgroundColor:[COLORS[2],COLORS[0]]}]},{plugins:{legend:{display:false}},scales:{y:{min:0,max:5}}});
+let online=countBy('online');makeChart('onlineChart','doughnut',{labels:Object.keys(online),datasets:[{data:Object.values(online),backgroundColor:COLORS}]},{plugins:{legend:{position:'bottom'}}});
+makeChart('boxMonthlyChart','bar',{labels:['Min','Q1','Mediana','Q3','Max'],datasets:[{label:'Gasto mensual Bs',data:[sM.min,sM.q1,sM.median,sM.q3,sM.max],backgroundColor:COLORS[3]}]},{plugins:{legend:{display:false}}});
+makeChart('satisfactionScatter','scatter',{datasets:[{label:'Satisfacción / compras',data:data.map(r=>({x:+r.satisfaccion,y:+r.comprasMes})),backgroundColor:COLORS[6]}]},{plugins:{legend:{display:false}},scales:{x:{min:1,max:5,title:{display:true,text:'Satisfacción'}},y:{title:{display:true,text:'Compras / mes'}}}});
+let loc=countBy('lugar');makeChart('locationChart','bar',{labels:Object.keys(loc),datasets:[{data:Object.values(loc),backgroundColor:COLORS[7]}]},{indexAxis:'y',plugins:{legend:{display:false}}});
+let rCorr=correlation(data.map(r=>+r.gastoMensual),data.map(r=>+r.comprasMes));document.getElementById('correlationText').textContent=`Correlación gasto mensual vs compras/mes: r = ${fmt(rCorr,2)}. Interpretar como asociación lineal, no causalidad.`;
+document.getElementById('spendSummary').textContent=`Mediana: ${money(stats(sp).median)} · Q1: ${money(stats(sp).q1)} · Q3: ${money(stats(sp).q3)}`;
+document.getElementById('findings').innerHTML=[`${n} registros en la base actual; ${n<30?'⚠️ muestra por debajo del mínimo requerido de 30':'mínimo académico de 30 cumplido'}.`,`Edad promedio de la muestra: ${fmt(sAge.mean,1)} años (mediana ${fmt(sAge.median,1)}).`,`Gasto mensual promedio: ${money(sM.mean)}; mediana ${money(sM.median)}.`,`Categoría más frecuente: ${mode(data.map(r=>r.categoria))}.`,`Frecuencia de compra modal: ${mode(data.map(r=>r.frecuencia))}.`].map(x=>`<li>${x}</li>`).join('');
+document.getElementById('insights').innerHTML=`<p>La edad de mayor frecuencia es <b class="green">${mode(ages)}</b> años.</p><p>El coeficiente de variación del gasto mensual es <b class="amber">${percent(sM.cv)}</b>.</p><p>El valor de asimetría del gasto mensual es <b>${fmt(sM.skew,2)}</b> y el exceso de curtosis <b>${fmt(sM.kurt,2)}</b>.</p><p class="muted">Cifras calculadas sobre los registros cargados. Los datos sintéticos son demostrativos.</p>`;
+populateFreqSelect();renderTables();renderSampleStatus();
+}
+function renderTables(){let rows=data.slice(0,300);document.getElementById('recordsTable').innerHTML=`<table><thead><tr>${FIELDS.map(f=>`<th>${f[1]}</th>`).join('')}<th>Acción</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-record="${i}">${FIELDS.map(f=>`<td>${r[f[0]]??''}</td>`).join('')}<td><button class="text-red-400" data-delete="${i}">Eliminar</button></td></tr>`).join('')}</tbody></table>`;
+document.getElementById('recordsTable').querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=()=>{if(confirm('¿Eliminar este registro?')){data.splice(+btn.dataset.delete,1);render()}});
+document.getElementById('statsTable').innerHTML=`<table><thead><tr><th>Variable</th><th>n</th><th>Media</th><th>Mediana</th><th>Moda</th><th>Rango</th><th>Desv. media</th><th>Varianza (s²)</th><th>Desv. estándar (s)</th><th>CV</th><th>Q1</th><th>Q2</th><th>Q3</th><th>D1</th><th>D5</th><th>D9</th><th>P25</th><th>P50</th><th>P75</th><th>Asimetría</th><th>Exceso curtosis</th></tr></thead><tbody>${['edad','gastoCompra','comprasMes','gastoMensual'].map(k=>{let s=stats(sorted(k));return `<tr><td>${FIELDS.find(f=>f[0]===k)[1]}</td><td>${s.n}</td><td>${fmt(s.mean)}</td><td>${fmt(s.median)}</td><td>${s.mode}</td><td>${fmt(s.range)}</td><td>${fmt(s.mad)}</td><td>${fmt(s.variance)}</td><td>${fmt(s.sd)}</td><td>${fmt(s.cv)}%</td><td>${fmt(s.q1)}</td><td>${fmt(s.q2)}</td><td>${fmt(s.q3)}</td><td>${fmt(s.d1)}</td><td>${fmt(s.d5)}</td><td>${fmt(s.d9)}</td><td>${fmt(s.p25)}</td><td>${fmt(s.p50)}</td><td>${fmt(s.p75)}</td><td>${fmt(s.skew)}</td><td>${fmt(s.kurt)}</td></tr>`}).join('')}</tbody></table>`;
+document.getElementById('groupedTable').innerHTML=groupTable(sorted('gastoMensual'));let n=data.length,k=n?Math.round(1+3.322*Math.log10(n)):0;document.getElementById('sturgesInfo').textContent=`n = ${n} · K = 1 + 3,322 log₁₀(${n||1}) ≈ ${k} clases · Rango = ${fmt(stats(sorted('gastoMensual')).range)} Bs · Amplitud aproximada = ${fmt(k?stats(sorted('gastoMensual')).range/k:0)} Bs.`;
+let sG=stats(sorted('gastoMensual')),sC=stats(sorted('gastoCompra'));makeChart('cvChart','bar',{labels:['Gasto por compra','Gasto mensual','Compras/mes'],datasets:[{label:'CV %',data:[stats(sorted('gastoCompra')).cv,sG.cv,stats(sorted('comprasMes')).cv],backgroundColor:COLORS[1]}]},{plugins:{legend:{display:false}}});
+makeChart('quantileChart','line',{labels:['P10','Q1/P25','Mediana','Q3/P75','P90'],datasets:[{label:'Bs gasto mensual',data:[sG.d1,sG.q1,sG.median,sG.q3,sG.d9],borderColor:COLORS[2],backgroundColor:COLORS[2],tension:.15}]},{plugins:{legend:{display:false}}});
+}
+function populateFreqSelect(){let sel=document.getElementById('frequencyVariable');if(sel.options.length)return;FIELDS.forEach(f=>{let op=document.createElement('option');op.value=f[0];op.textContent=f[1];sel.append(op)});sel.onchange=renderFrequencyTable}
+function renderFrequencyTable(){let key=document.getElementById('frequencyVariable').value;if(!key)return;let values=data.map(r=>r[key]),isNum=FIELDS.find(f=>f[0]===key)[2]==='numeric';let counts={};if(isNum){values.forEach(v=>counts[v]=(counts[v]||0)+1);let sortedEntries=Object.entries(counts).sort((a,b)=>+a[0]-+b[0]);}else{values.forEach(v=>counts[v]=(counts[v]||0)+1);var sortedEntries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);}
+let n=data.length,cum=0;document.getElementById('frequencyTable').innerHTML=`<table><thead><tr><th>Categoría / Valor</th><th>fi</th><th>Fi</th><th>hi</th><th>Hi</th><th>%</th></tr></thead><tbody>${sortedEntries.map(([v,fi])=>{cum+=fi;return `<tr><td>${v}</td><td>${fi}</td><td>${cum}</td><td>${fmt(fi/(n||1),4)}</td><td>${fmt(cum/(n||1),4)}</td><td>${fmt(fi/(n||1)*100,2)}%</td></tr>`}).join('')}<tr><th>Total</th><th>${n}</th><th>${n}</th><th>1.0000</th><th>1.0000</th><th>100%</th></tr></tbody></table>`}
+function renderSampleStatus(){let real=data.filter(r=>r.__real).length;document.getElementById('sampleState').innerHTML=`Registros totales: ${data.length} · ${real} identificados como añadidos/importados · ${data.length-real} restantes de base sintética (marcado no persistente).<br>${data.length>=30?'✔ Mínimo de 30 registros alcanzado.':'⚠ Aún faltan '+(30-data.length)+' registros para el mínimo.'}`}
+function formRow(form){let fd=new FormData(form),r={};FIELDS.forEach(([k])=>r[k]=fd.get(k));r.edad=+r.edad;r.gastoCompra=+r.gastoCompra;r.precio=+r.precio;r.calidad=+r.calidad;r.satisfaccion=+r.satisfaccion;r.comprasMes=+r.comprasMes;r.gastoMensual=+r.gastoMensual;r.__real=true;return r}
+document.getElementById('surveyForm').addEventListener('submit',e=>{e.preventDefault();let row=formRow(e.target);if(row.edad<18||row.edad>30){alert('La edad debe estar entre 18 y 30 años.');return}data.push(row);render();e.target.reset();alert('Encuesta registrada. La base y los gráficos se actualizaron.')});
+document.getElementById('quickForm').addEventListener('submit',e=>{e.preventDefault();let fd=new FormData(e.target),r=synthRow();r.sexo=fd.get('sexo');r.edad=+fd.get('edad');r.gastoMensual=+fd.get('gastoMensual');r.comprasMes=+fd.get('comprasMes');r.gastoCompra=+fd.get('gastoCompra');r.categoria=fd.get('categoria');r.__real=true;if(r.edad<18||r.edad>30){alert('Edad válida: 18 a 30.');return}data.push(r);render();e.target.reset();alert('Registro agregado. Gráficos recalculados.')});
+function csvEscape(x){return `"${String(x??'').replaceAll('"','""')}"`}
+function exportCSV(rows=data){let headers=FIELDS.map(f=>f[0]),csv=[headers.join(','),...rows.map(r=>headers.map(k=>csvEscape(r[k])).join(','))].join('\n');downloadFile('consumer_stat_base.csv',csv,'text/csv;charset=utf-8')}
+function downloadFile(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+document.getElementById('exportCsv').onclick=()=>exportCSV();document.getElementById('exportCsv2').onclick=()=>exportCSV();document.getElementById('downloadJson').onclick=()=>downloadFile('consumer_stat.json',JSON.stringify(data,null,2),'application/json');document.getElementById('exportJson2').onclick=()=>downloadFile('consumer_stat.json',JSON.stringify(data,null,2),'application/json');
+document.getElementById('downloadFreq').onclick=()=>{let t=document.querySelector('#frequencyTable table');if(t)downloadFile('tabla_frecuencias.csv',[...t.rows].map(row=>[...row.cells].map(c=>csvEscape(c.innerText)).join(',')).join('\n'),'text/csv')};
+document.getElementById('dataSearch').addEventListener('input',e=>{let term=e.target.value.toLowerCase();document.querySelectorAll('#recordsTable tbody tr').forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(term)?'':'none')});
+document.getElementById('resetSynthetic').onclick=()=>{if(confirm('Esto reemplaza los datos actuales con 100 registros sintéticos. ¿Continuar?')){data=synthetic();render()}};
+document.getElementById('clearData').onclick=()=>{if(confirm('¿Eliminar todos los registros de la base local?')){data=[];render()}};
+document.getElementById('importCsv').onclick=async()=>{let file=document.getElementById('csvFile').files[0];if(!file){alert('Selecciona un archivo CSV primero.');return}let text=await file.text(),lines=text.trim().split(/\r?\n/),headers=lines.shift().split(',').map(s=>s.trim().replace(/^"|"$/g,''));let imported=[];for(let line of lines){let cells=line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[];cells=cells.map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replaceAll('""','"'));let obj={};headers.forEach((h,i)=>obj[h]=cells[i]);if(obj.edad){let r=synthRow();FIELDS.forEach(f=>{if(obj[f[0]]!==undefined)r[f[0]]=obj[f[0]]});FIELDS.filter(f=>f[2]==='numeric').forEach(f=>r[f[0]]=+r[f[0]]||0);r.__real=true;imported.push(r)}}if(imported.length){data=imported;render();alert(`Importados ${imported.length} registros. La base actual se reemplazó.`)}};
+document.getElementById('frequencyVariable').addEventListener('change',renderFrequencyTable);
+document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(btn.dataset.view).classList.add('active');if(btn.dataset.view==='data')renderFrequencyTable()}));
+render();
+</script>
+</body>
+</html>
